@@ -1,0 +1,10 @@
+{
+  "schema": 1,
+  "id": "wildz",
+  "kind": "instrument",
+  "style": "polysynth",
+  "family": "Synth",
+  "tags": ["ambient", "texture", "generative", "pads", "cinematic", "drone", "polyphonic"],
+  "clap": ["instrument", "synthesizer", "stereo"],
+  "vst3": "Instrument|Synth"
+}

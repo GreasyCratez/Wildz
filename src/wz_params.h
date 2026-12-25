@@ -1,0 +1,108 @@
+// Written by tools/panel.py: do not edit. The order and the ids are permanent.
+#pragma once
+#include "mpc_plugin.h"
+namespace wz {
+enum Param { kvolume, kweather, ktime, ktuned, klife, ka_level, kb_level, kc_level, kd_level, kdew, kbark, kbreeze, kmoss, ktone, kattack, krelease, kspace, ka_src, ka_life, ka_near, ka_tune, ka_pitch, ka_fine, ka_pan, ka_tone, kb_src, kb_life, kb_near, kb_tune, kb_pitch, kb_fine, kb_pan, kb_tone, kc_src, kc_life, kc_near, kc_tune, kc_pitch, kc_fine, kc_pan, kc_tone, kd_src, kd_life, kd_near, kd_tune, kd_pitch, kd_fine, kd_pan, kd_tone, kdecay, ksustain, kcutoff, kreso, kkeytrack, kenvamt, kfattack, kfdecay, kfsustain, kfrelease, kvelo, kbend, kglide, klforate, klfodepth, klfotarget, klfoshape, kpx, kpy, kdrift, kdriftspeed, kgust, kanswer, kswell, koutdoors, kkey, kscale, ksize, kdamp, kpredelay, kecho, ketime, krepeats, ketone, kwidth, klowcut, kshimmer, ksh_rain, ksh_wind, ksh_water, ksh_bird, ksh_flash, ksh_glow, Count };
+constexpr int kLive0 = ksh_rain, kNature = 31, kSynths = 16, kLayerStride = 8;
+static const int kLayerFirst[4] = {ka_src,kb_src,kc_src,kd_src};
+static const int kLayerFine[4] = {ka_pitch,kb_pitch,kc_pitch,kd_pitch};
+static const int kLevel[4] = {ka_level,kb_level,kc_level,kd_level};
+static const char* const kUnit[] = { "dB", "%", "%", "%", "%", "%", "%", "%", "%", "%", "%", "%", "%", "", "s", "s", "%", "", "%", "%", "%", "st", "ct", "", "", "", "%", "%", "%", "st", "ct", "", "", "", "%", "%", "%", "st", "ct", "", "", "", "%", "%", "%", "st", "ct", "", "", "s", "%", "Hz", "%", "%", "", "s", "s", "%", "s", "%", "st", "ms", "Hz", "%", "", "", "%", "%", "%", "%", "%", "%", "%", "", "", "", "%", "%", "ms", "%", "", "%", "%", "%", "Hz", "%", "", "", "", "", "", "" };
+inline mpc::Param descriptor(int i) {
+    switch (i) {
+    case 0: return mpc::floatParam("volume","Volume",-40.000000f,6.000000f,-8.000000f,"",1);
+    case 1: return mpc::floatParam("weather","Weather",0.000000f,100.000000f,25.000000f,"",0);
+    case 2: return mpc::floatParam("time","Time Of Day",0.000000f,100.000000f,0.000000f,"",0);
+    case 3: return mpc::floatParam("tuned","Tuned",0.000000f,100.000000f,75.000000f,"",0);
+    case 4: return mpc::floatParam("life","Life",0.000000f,100.000000f,50.000000f,"",0);
+    case 5: return mpc::floatParam("a_level","A Level",0.000000f,100.000000f,80.000000f,"",0);
+    case 6: return mpc::floatParam("b_level","B Level",0.000000f,100.000000f,75.000000f,"",0);
+    case 7: return mpc::floatParam("c_level","C Level",0.000000f,100.000000f,70.000000f,"",0);
+    case 8: return mpc::floatParam("d_level","D Level",0.000000f,100.000000f,55.000000f,"",0);
+    case 9: return mpc::floatParam("dew","Dew",0.000000f,100.000000f,20.000000f,"",0);
+    case 10: return mpc::floatParam("bark","Bark",0.000000f,100.000000f,0.000000f,"",0);
+    case 11: return mpc::floatParam("breeze","Breeze",0.000000f,100.000000f,30.000000f,"",0);
+    case 12: return mpc::floatParam("moss","Moss",0.000000f,100.000000f,10.000000f,"",0);
+    case 13: return mpc::floatParam("tone","Tone",-100.000000f,100.000000f,0.000000f,"",0);
+    case 14: return mpc::logParam("attack","Attack",0.005000f,8.000000f,0.400000f,"",2);
+    case 15: return mpc::logParam("release","Release",0.100000f,15.000000f,3.000000f,"",1);
+    case 16: return mpc::floatParam("space","Space",0.000000f,100.000000f,35.000000f,"",0);
+    case 17: return mpc::choiceParam("a_src","A Source",{"Soft Breeze","Howling Wind","Dry Leaves","Soft Rain","Tent Rain","Storm","Far Thunder","Ocean","Creek","Lake Shore","Cave Drips","Dawn Chorus","Blackbird","Robin","Wren","Chickadee","Warbler","Finch","Cuckoo","Thrush","Owl","Dove","Loon","Gull","Crickets","Cicadas","Bees","Frogs","Wolves","Whale","Campfire","Warm Pad","Glass Pad","Air Choir","Reed Organ","Soft Strings","Kalimba","Harp","Marimba","Glass Bells","Sing Bowl","Wood Flute","Pan Pipe","Clarinet","Round Sub","Deep Drone","Shimmer Keys"},8);
+    case 18: return mpc::floatParam("a_life","A Life",0.000000f,100.000000f,50.000000f,"",0);
+    case 19: return mpc::floatParam("a_near","A Near",0.000000f,100.000000f,65.000000f,"",0);
+    case 20: return mpc::floatParam("a_tune","A Tuned",0.000000f,100.000000f,100.000000f,"",0);
+    case 21: return mpc::intParam("a_pitch","A Pitch",-24,24,0,"");
+    case 22: return mpc::intParam("a_fine","A Fine",-100,100,0,"");
+    case 23: return mpc::floatParam("a_pan","A Pan",-100.000000f,100.000000f,-25.000000f,"",0);
+    case 24: return mpc::floatParam("a_tone","A Color",-100.000000f,100.000000f,0.000000f,"",0);
+    case 25: return mpc::choiceParam("b_src","B Source",{"Soft Breeze","Howling Wind","Dry Leaves","Soft Rain","Tent Rain","Storm","Far Thunder","Ocean","Creek","Lake Shore","Cave Drips","Dawn Chorus","Blackbird","Robin","Wren","Chickadee","Warbler","Finch","Cuckoo","Thrush","Owl","Dove","Loon","Gull","Crickets","Cicadas","Bees","Frogs","Wolves","Whale","Campfire","Warm Pad","Glass Pad","Air Choir","Reed Organ","Soft Strings","Kalimba","Harp","Marimba","Glass Bells","Sing Bowl","Wood Flute","Pan Pipe","Clarinet","Round Sub","Deep Drone","Shimmer Keys"},12);
+    case 26: return mpc::floatParam("b_life","B Life",0.000000f,100.000000f,50.000000f,"",0);
+    case 27: return mpc::floatParam("b_near","B Near",0.000000f,100.000000f,55.000000f,"",0);
+    case 28: return mpc::floatParam("b_tune","B Tuned",0.000000f,100.000000f,100.000000f,"",0);
+    case 29: return mpc::intParam("b_pitch","B Pitch",-24,24,0,"");
+    case 30: return mpc::intParam("b_fine","B Fine",-100,100,0,"");
+    case 31: return mpc::floatParam("b_pan","B Pan",-100.000000f,100.000000f,30.000000f,"",0);
+    case 32: return mpc::floatParam("b_tone","B Color",-100.000000f,100.000000f,0.000000f,"",0);
+    case 33: return mpc::choiceParam("c_src","C Source",{"Soft Breeze","Howling Wind","Dry Leaves","Soft Rain","Tent Rain","Storm","Far Thunder","Ocean","Creek","Lake Shore","Cave Drips","Dawn Chorus","Blackbird","Robin","Wren","Chickadee","Warbler","Finch","Cuckoo","Thrush","Owl","Dove","Loon","Gull","Crickets","Cicadas","Bees","Frogs","Wolves","Whale","Campfire","Warm Pad","Glass Pad","Air Choir","Reed Organ","Soft Strings","Kalimba","Harp","Marimba","Glass Bells","Sing Bowl","Wood Flute","Pan Pipe","Clarinet","Round Sub","Deep Drone","Shimmer Keys"},31);
+    case 34: return mpc::floatParam("c_life","C Life",0.000000f,100.000000f,50.000000f,"",0);
+    case 35: return mpc::floatParam("c_near","C Near",0.000000f,100.000000f,80.000000f,"",0);
+    case 36: return mpc::floatParam("c_tune","C Tuned",0.000000f,100.000000f,100.000000f,"",0);
+    case 37: return mpc::intParam("c_pitch","C Pitch",-24,24,0,"");
+    case 38: return mpc::intParam("c_fine","C Fine",-100,100,0,"");
+    case 39: return mpc::floatParam("c_pan","C Pan",-100.000000f,100.000000f,0.000000f,"",0);
+    case 40: return mpc::floatParam("c_tone","C Color",-100.000000f,100.000000f,0.000000f,"",0);
+    case 41: return mpc::choiceParam("d_src","D Source",{"Soft Breeze","Howling Wind","Dry Leaves","Soft Rain","Tent Rain","Storm","Far Thunder","Ocean","Creek","Lake Shore","Cave Drips","Dawn Chorus","Blackbird","Robin","Wren","Chickadee","Warbler","Finch","Cuckoo","Thrush","Owl","Dove","Loon","Gull","Crickets","Cicadas","Bees","Frogs","Wolves","Whale","Campfire","Warm Pad","Glass Pad","Air Choir","Reed Organ","Soft Strings","Kalimba","Harp","Marimba","Glass Bells","Sing Bowl","Wood Flute","Pan Pipe","Clarinet","Round Sub","Deep Drone","Shimmer Keys"},39);
+    case 42: return mpc::floatParam("d_life","D Life",0.000000f,100.000000f,50.000000f,"",0);
+    case 43: return mpc::floatParam("d_near","D Near",0.000000f,100.000000f,60.000000f,"",0);
+    case 44: return mpc::floatParam("d_tune","D Tuned",0.000000f,100.000000f,100.000000f,"",0);
+    case 45: return mpc::intParam("d_pitch","D Pitch",-24,24,0,"");
+    case 46: return mpc::intParam("d_fine","D Fine",-100,100,0,"");
+    case 47: return mpc::floatParam("d_pan","D Pan",-100.000000f,100.000000f,15.000000f,"",0);
+    case 48: return mpc::floatParam("d_tone","D Color",-100.000000f,100.000000f,0.000000f,"",0);
+    case 49: return mpc::logParam("decay","Decay",0.020000f,10.000000f,1.500000f,"",2);
+    case 50: return mpc::floatParam("sustain","Sustain",0.000000f,100.000000f,80.000000f,"",0);
+    case 51: return mpc::logParam("cutoff","Cutoff",80.000000f,16000.000000f,3500.000000f,"",0);
+    case 52: return mpc::floatParam("reso","Resonance",0.000000f,100.000000f,15.000000f,"",0);
+    case 53: return mpc::floatParam("keytrack","Key Track",0.000000f,100.000000f,50.000000f,"",0);
+    case 54: return mpc::floatParam("envamt","Env Amount",-100.000000f,100.000000f,20.000000f,"",0);
+    case 55: return mpc::logParam("fattack","Filter Attack",0.005000f,8.000000f,0.600000f,"",2);
+    case 56: return mpc::logParam("fdecay","Filter Decay",0.020000f,10.000000f,2.000000f,"",2);
+    case 57: return mpc::floatParam("fsustain","Filter Sustain",0.000000f,100.000000f,45.000000f,"",0);
+    case 58: return mpc::logParam("frelease","Filter Release",0.050000f,10.000000f,2.000000f,"",2);
+    case 59: return mpc::floatParam("velo","Velocity",0.000000f,100.000000f,55.000000f,"",0);
+    case 60: return mpc::intParam("bend","Bend Range",0,12,2,"");
+    case 61: return mpc::intParam("glide","Glide",0,1000,0,"");
+    case 62: return mpc::logParam("lforate","Lfo Rate",0.010000f,8.000000f,0.120000f,"",2);
+    case 63: return mpc::floatParam("lfodepth","Lfo Depth",0.000000f,100.000000f,25.000000f,"",0);
+    case 64: return mpc::choiceParam("lfotarget","Lfo Target",{"Off","Blend X","Blend Y","Cutoff","Weather","Tuned","Pan","Pitch"},0);
+    case 65: return mpc::choiceParam("lfoshape","Lfo Shape",{"Sine","Triangle","Wander","Steps"},0);
+    case 66: return mpc::floatParam("px","Blend X",0.000000f,100.000000f,50.000000f,"",1);
+    case 67: return mpc::floatParam("py","Blend Y",0.000000f,100.000000f,50.000000f,"",1);
+    case 68: return mpc::floatParam("drift","Drift",0.000000f,100.000000f,0.000000f,"",0);
+    case 69: return mpc::floatParam("driftspeed","Drift Speed",0.000000f,100.000000f,30.000000f,"",0);
+    case 70: return mpc::floatParam("gust","Gusts",0.000000f,100.000000f,55.000000f,"",0);
+    case 71: return mpc::floatParam("answer","Answering",0.000000f,100.000000f,45.000000f,"",0);
+    case 72: return mpc::floatParam("swell","Swell",0.000000f,100.000000f,40.000000f,"",0);
+    case 73: return mpc::choiceParam("outdoors","Outdoors",{"With Keys","Always On"},0);
+    case 74: return mpc::choiceParam("key","Key",{"C","C#","D","Eb","E","F","F#","G","Ab","A","Bb","B"},0);
+    case 75: return mpc::choiceParam("scale","Scale",{"Major Penta","Minor Penta","Major","Minor","Dorian","Lydian"},0);
+    case 76: return mpc::floatParam("size","Size",0.000000f,100.000000f,65.000000f,"",0);
+    case 77: return mpc::floatParam("damp","Damp",0.000000f,100.000000f,40.000000f,"",0);
+    case 78: return mpc::intParam("predelay","Predelay",0,200,20,"");
+    case 79: return mpc::floatParam("echo","Echo",0.000000f,100.000000f,15.000000f,"",0);
+    case 80: return mpc::choiceParam("etime","Echo Time",{"1/16","1/8 T","1/8","1/8 D","1/4","1/4 D","1/2","1/2 D"},5);
+    case 81: return mpc::floatParam("repeats","Repeats",0.000000f,95.000000f,40.000000f,"",0);
+    case 82: return mpc::floatParam("etone","Echo Tone",0.000000f,100.000000f,45.000000f,"",0);
+    case 83: return mpc::floatParam("width","Width",0.000000f,150.000000f,110.000000f,"",0);
+    case 84: return mpc::logParam("lowcut","Low Cut",20.000000f,400.000000f,35.000000f,"",0);
+    case 85: return mpc::floatParam("shimmer","Shimmer",0.000000f,100.000000f,10.000000f,"",0);
+    case 86: return mpc::intParam("sh_rain","Show Rain",0,6,0,"");
+    case 87: return mpc::intParam("sh_wind","Show Wind",0,6,0,"");
+    case 88: return mpc::intParam("sh_water","Show Water",0,6,0,"");
+    case 89: return mpc::intParam("sh_bird","Show Bird",0,8,0,"");
+    case 90: return mpc::intParam("sh_flash","Show Flash",0,2,0,"");
+    case 91: return mpc::intParam("sh_glow","Show Glow",0,6,0,"");
+    default: return {};
+    }
+}
+}

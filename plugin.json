@@ -1,0 +1,18 @@
+{
+  "name": "Wildz",
+  "manufacturer": "GreasyCratez",
+  "version": "0.1.0",
+  "sdk-version": "1.2",
+  "format": "vst2",
+  "kind": "instrument",
+  "uid": "Wldz",
+  "numInputs": 0,
+  "numOutputs": 2,
+  "category": "Synth",
+  "author": "GreasyCratez",
+  "license": "MIT",
+  "file32": "VST/wildz-arm32.so",
+  "file64": "VST/wildz-arm64.so",
+  "url": "https://greasy.wtf",
+  "description": "A synth that grows outdoors. Four layers of calculated nature (wind, rain, surf, creeks, birds, bugs, frogs, wolves, fire) and warm synths, blended by moving the sun or moon over a paper-cut landscape. Turn Tuned and the birds, drops and wind sing in your key. Weather and time of day, four macros, echo and a long reverb. No samples."
+}
