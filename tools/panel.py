@@ -6,7 +6,7 @@ column each parameter is on, and src/wz_params.h for the engine. tools/make_skin
 import json
 import pathlib
 
-VERSION = "0.1.0"
+VERSION = "0.1.1"
 UID = "Wldz"
 DESCRIPTION = (
     "A synth that grows outdoors. Four layers of calculated nature (wind, rain, surf, creeks, birds, bugs, frogs, wolves, "

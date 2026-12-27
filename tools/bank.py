@@ -13,8 +13,9 @@ from pathlib import Path
 import panel
 
 root = Path(__file__).resolve().parents[1]
-TARGET_DB, FLOOR_DB, PEAK_MAX = -17.0, -21.0, 0.89     # the probe's own measure (loudest tenth, four notes from C3 up)
-LOW_MAX, LOW_MIN = -15.0, -19.0                        # the low chord's loudest 400 ms (must end inside -20 .. -14)
+TARGET_DB, FLOOR_DB, PEAK_MAX = -21.0, -25.5, 0.89     # the probe's own measure (loudest tenth, four notes from C3 up)
+LOW_MAX, LOW_MIN = -18.0, -22.0                        # the low chord's loudest 400 ms (must end inside -23 .. -14)
+OUT_MAX = 0.0                                             # no program starts with Volume above 0 dB (user report, 0.1.1)
 PROGRAMS = []
 
 
@@ -102,7 +103,7 @@ def main():
             low = float(parts[4])
             step = min(TARGET_DB - rms, 20 * math.log10(PEAK_MAX / max(peak, 1e-6)), LOW_MAX - low)
             step = max(step, FLOOR_DB - rms, LOW_MIN - low) if low + max(FLOOR_DB - rms, 0) <= LOW_MAX + 0.5 else step
-            levels[name] = round(max(-30.0, min(6.0, now + step)), 1)
+            levels[name] = round(max(-30.0, min(OUT_MAX, now + step)), 1)
         levels_file.write_text(json.dumps(levels, indent=1) + "\n")
     names = [n for n, _ in PROGRAMS]
     assert len(set(names)) == len(names) == 48, len(names)

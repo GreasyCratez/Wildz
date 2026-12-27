@@ -5,7 +5,7 @@
 An ambient instrument for Akai MPC standalone: four layers of calculated nature and warm synths, blended by dragging the sun (or moon)
 over a paper-cut landscape. No samples.
 
-**Status:** version 0.1.0, tested on an MPC Key 61.
+**Status:** version 0.1.1, tested on an MPC Key 61.
 
 ## What it does
 - 31 nature sources: two winds, leaves, rain (two), storm, far thunder, ocean, creek, lake shore, cave drips, a dawn chorus and eight songbirds,
@@ -44,6 +44,7 @@ All GreasyCratez plugins: [greasy.wtf/cratez](https://greasy.wtf/cratez).
 
 ## Changes
 
+- 0.1.1: factory programs start with Volume 6 dB lower (0 dB or less, not +6). Saved projects do not change.
 - 0.1.0: first public release.
 
 ## Licence

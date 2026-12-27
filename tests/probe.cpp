@@ -403,12 +403,12 @@ static void bank(int part) {
         float lowPeak = 0;
         const bool always = plugin->get(koutdoors) > 0.5f;
         const double low = lowChord(i, lowPeak);
-        check(low >= -20.0 && low <= -14.0, std::string("low chord -20 to -14 dB: ") + factoryBank[i].name);
+        check(low >= -23.0 && low <= -14.0, std::string("low chord -23 to -14 dB: ") + factoryBank[i].name);
         check(lowPeak <= 0.9f, std::string("low chord peak under 0.9: ") + factoryBank[i].name);
         std::printf("%-24s low chord %6.1f dB\n", factoryBank[i].name, low);
         std::printf("%-24s %6.1f dB  peak %.2f  L-R %+4.1f  after 45 s %6.1f\n", factoryBank[i].name, v, peak, bal, tail);
         if (f) std::fprintf(f, "LEVEL\t%s\t%.2f\t%.4f\t%.2f\n", factoryBank[i].name, v, peak, low);
-        check(v >= -22.0, std::string("loud enough (-22 dB): ") + factoryBank[i].name);
+        check(v >= -26.0, std::string("loud enough (-26 dB): ") + factoryBank[i].name);
         check(peak <= 0.9f, std::string("peak under 0.9: ") + factoryBank[i].name);
         check(std::fabs(bal) < 4.0, std::string("balanced: ") + factoryBank[i].name);
         if (!always) check(tail < -55, std::string("fades: ") + factoryBank[i].name);
