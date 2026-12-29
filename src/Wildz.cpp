@@ -5,7 +5,7 @@
 //   keys -> the chord (held notes, else the last ones, else Key + Scale)
 //   four layers A B C D, each either a nature source (src/wz_nature.h) or a synth source (src/wz_synth.h, 8 notes)
 //     -> Color tilt -> pan -> Near (level, air absorption, its own reverb send) -> weight of the puck x Level
-//   + the sky: wind that grows with Weather, rain above 55, far thunder above 80
+//   + the sky: wind that grows with Weather, rain above 55, far thunder above 80; Snow turns the rain into snow (src/wz_snow.h)
 //   -> Moss (dark) -> Dew (shimmering resonators on the chord) -> Bark (crunch on top)
 //   -> src/wz_space.h: Moss wow, Breeze chorus, tone, echo, long reverb with shimmer, low cut, width, volume
 //   -> gentle leveller -> gentle limiter -> soft guard -> out
@@ -13,15 +13,17 @@
 // Parameters (list, order and ids live in tools/panel.py, which writes src/wz_params.h; never reorder them):
 //   0 Volume (the MPC nudges parameter 0 on every load, so it is the harmless one), then the WILD page, the four layers,
 //   envelopes and filter, movement, space, and last six display values the plugin writes for the picture (rain, wind, water,
-//   birds, lightning, fireflies). Nothing in the sound reads those.
+//   birds, lightning, fireflies). Nothing in the sound reads those. After them, what later versions added: Snow (0.2.0; 0 = as
+//   before) and its picture.
 //
 // Realtime: no allocation, locks, files or logging in process(). Everything is built in the constructor.
 #include "wz_params.h"
 #include "wz_nature.h"
+#include "wz_snow.h"
 #include "wz_synth.h"
 #include "wz_space.h"
 #include "wz_bank.h"
-#include "gc_preset_report.h"
+#include "gc_old_state.h"
 
 #include <cstring>
 #include <atomic>
@@ -44,6 +46,7 @@ private:
     struct Core {
         Layer layer[4];
         Nature sky[kSky];
+        Snow snow;
         Voice voice[kVoices];
         int vlayer[kVoices] = {};
         uint32_t stamp[kVoices] = {};
@@ -65,10 +68,11 @@ private:
     bool wasPlaying = false;
     float lfoPhase = 0, lfoValue = 0, lfoHold = 0;
     Walk lfoWalk, driftX, driftY, breezeWalk[4], barkWalk;
-    float barkPh = 0, mossL = 0, mossR = 0, skyWind = 0, skyRain = 0, skyThunder = 0;
+    float barkPh = 0, mossL = 0, mossR = 0, skyWind = 0, skyRain = 0, skyThunder = 0, skySnow = 0;
     // the picture
     int liveClock = 0, quiet = 88200, frame = 0, birdSeen = 0, birdFrame = 0, shown[Count - kLive0] = {};
-    float eRain = 0, eWind = 0, eWater = 0, eBugs = 0;
+    bool snowWords = false;
+    float eSnow = 0, eRain = 0, eWind = 0, eWater = 0, eBugs = 0;
     std::atomic<bool> hard{true}, soft{true};
 
     static mpc::PluginInfo infoForHost() {
@@ -77,7 +81,7 @@ private:
         i.vendor = "GreasyCratez";
         i.isInstrument = true;
         i.uniqueId = MPC_FOURCC('W', 'l', 'd', 'z');     // == "uid" in plugin.json
-        i.version = 1010;                               // 0.1.1 = X*10000 + Y*1000 + Z*10
+        i.version = 2000;                               // 0.2.0 = X*10000 + Y*1000 + Z*10
         i.numInputs = 0;
         i.numOutputs = 2;
         i.tailSamples = 882000;
@@ -171,7 +175,7 @@ private:
 
     // ---- the slow things, once every TICK --------------------------------------------------------------------------------
     struct Ctl {
-        float p[kLive0];
+        float p[Count];
         float bpm = 100;
         float weather = 0, time = 0, tuned = 0, life = 0, x = 0.5f, y = 0.5f, cutoffOct = 0, panLfo = 0, pitchLfo = 0;
         float dew = 0, bark = 0, breeze = 0, moss = 0;
@@ -224,7 +228,7 @@ private:
         const float weight[4] = { (1 - s.x) * s.y, s.x * s.y, (1 - s.x) * (1 - s.y), s.x * (1 - s.y) };
         const float smooth = snap ? 1.0f : 1.0f - std::exp(-dt / 0.04f);
         const float bend = std::exp2(bendNow * p[kbend] / 12.0f + s.pitchLfo / 12.0f);
-        eRain = eWind = eWater = eBugs = 0;
+        eSnow = eRain = eWind = eWater = eBugs = 0;
         int sung = 0;
         float flashNow = 0;
 
@@ -307,7 +311,10 @@ private:
 
         // ---- the sky: Weather is heard whatever the layers are doing -----------------------------------------------------
         const float w = s.weather;
-        const float wantWind = w * w * 0.7f, wantRain = clampf((w - 0.55f) * 2.4f, 0, 1) * 1.1f, wantThunder = clampf((w - 0.8f) * 6.0f, 0, 1) * 0.9f;
+        const float white = clampf(pc(ksnow), 0.0f, 1.0f);          // how much of what falls is snow; it also muffles the thunder
+        const float wantWind = w * w * 0.7f, wantRain = clampf((w - 0.55f) * 2.4f, 0, 1) * 1.1f * (1.0f - white), wantThunder = clampf((w - 0.8f) * 6.0f, 0, 1) * 0.9f * (1.0f - 0.8f * white);
+        const float wantSnow = white * (0.3f + 0.7f * w);             // Snow up = some snow at any weather; Weather says how hard
+        skySnow = wantSnow > 0 || skySnow > 1e-4f ? skySnow + (wantSnow - skySnow) * smooth : 0.0f;
         skyWind += (wantWind - skyWind) * smooth; skyRain += (wantRain - skyRain) * smooth; skyThunder += (wantThunder - skyThunder) * smooth;
         if (natEnv > 0 || was > 0) {
             NCtx nc;
@@ -327,6 +334,14 @@ private:
                 if (j == 0 && w > 0.3f) eWind += e;
                 if (j == 1) eRain += e;
                 if (j == 2) flashNow = std::max(flashNow, k.sky[j].flash);
+            }
+            if (skySnow > 0.004f) {
+                if (waking) k.snow.silence();
+                float a[TICK] = {}, b[TICK] = {};
+                k.snow.render(a, b, n, fs, w, pc(kgust), s.tuned, chordPcs);
+                float g = was;
+                for (int i = 0; i < n; i++) { g += step; const float x = a[i] * g * skySnow, z = b[i] * g * skySnow; L[i] += x; R[i] += z; farL[i] += x * 0.45f; farR[i] += z * 0.45f; }
+                eSnow += skySnow * skySnow * natEnv * 0.02f;
             }
         }
 
@@ -412,15 +427,18 @@ private:
         if (sung > birdSeen) birdFrame = 1;
         birdSeen = sung;
     }
-    float gPrevL[4] = {}, gPrevR[4] = {}, flash_ = 0, seenRain = 0, seenWind = 0, seenWater = 0, seenBugs = 0;
+    float gPrevL[4] = {}, gPrevR[4] = {}, flash_ = 0, seenRain = 0, seenWind = 0, seenWater = 0, seenBugs = 0, seenSnow = 0;
 
     void show(int frames, float time, float weather) {
-        seenRain = std::max(seenRain, eRain); seenWind = std::max(seenWind, eWind); seenWater = std::max(seenWater, eWater); seenBugs = std::max(seenBugs, eBugs);
+        seenSnow = std::max(seenSnow, eSnow); seenRain = std::max(seenRain, eRain); seenWind = std::max(seenWind, eWind); seenWater = std::max(seenWater, eWater); seenBugs = std::max(seenBugs, eBugs);
         if (quiet > 0) { quiet -= frames; return; }
         if ((liveClock -= frames) > 0) return;
         liveClock = std::max(1, int(fs / 9));
         frame++;
-        int want[Count - kLive0];
+        const bool words = get(ksnow) >= 50.0f;                       // Weather reads "Rain" or "Heavy Snow": have the host read it again
+        if (words != snowWords) { snowWords = words; requestDisplayUpdate(); }
+        int want[Count - kLive0] = {};
+        want[ksh_snow - kLive0] = seenSnow > 2e-6f ? 1 + frame % 6 : 0;
         want[ksh_rain - kLive0] = seenRain > 2e-6f ? 1 + frame % 6 : 0;
         want[ksh_wind - kLive0] = (seenWind > 2e-6f && natEnv > 0.02f && weather > 0.02f) ? 1 + frame % 6 : 0;
         want[ksh_water - kLive0] = seenWater > 2e-6f ? 1 + (frame / 2) % 6 : 0;
@@ -431,9 +449,9 @@ private:
         flash_ = 0;
         const bool night = time > 0.5f;
         want[ksh_glow - kLive0] = (seenBugs > 2e-6f && night) || (natEnv > 0.05f && time > 0.8f) ? 1 + (frame / 2) % 6 : 0;
-        seenRain = seenWind = seenWater = seenBugs = 0;
+        seenSnow = seenRain = seenWind = seenWater = seenBugs = 0;
         for (int i = 0; i < Count - kLive0; i++) {
-            if (want[i] == shown[i]) continue;
+            if (!isDisplay(kLive0 + i) || want[i] == shown[i]) continue;
             shown[i] = want[i];
             set(kLive0 + i, float(want[i]));
             notifyHostParameterChanged(kLive0 + i);
@@ -445,7 +463,7 @@ public:
         std::vector<float> seed(Count);
         for (int j = 0; j < Count; j++) {
             auto d = descriptor(j);
-            if (j >= kLive0) d.automatable = false;
+            if (isDisplay(j)) d.automatable = false;
             addParam(d);
             seed[size_t(j)] = d.def;
         }
@@ -458,6 +476,7 @@ public:
         rng.seed(0x57a1d2u);
         for (int l = 0; l < 4; l++) c_->layer[l].nature.seed(0x1234567u * uint32_t(l + 3) + 17u);
         for (int j = 0; j < kSky; j++) c_->sky[j].seed(0x7f4a7c15u * uint32_t(j + 2) + 5u);
+        c_->snow.seed(0x5e0f1a2bu);
         clearAll(44100);
     }
 
@@ -467,12 +486,13 @@ public:
         k.space.prepare(rate);
         for (auto& y : k.layer) { y.src = -1; y.fade = 0; y.gain = 0; y.lpL = y.lpR = y.tlL = y.tlR = 0; y.nature.silence(); }
         for (auto& s : k.sky) { s.source = -1; s.silence(); }
+        k.snow.silence();
         for (auto& v : k.voice) { v.on = false; v.held = false; v.env = 0; }
         for (auto& d : k.dew) { d[0].clear(); d[1].clear(); }
         k.bark[0].clear(); k.bark[1].clear();
         std::fill(held, held + 128, false); std::fill(latched, latched + 128, false);
         pedal = false; muted = false; wheel = press = bendNow = 0; lastHz = 0; lastChordPcs = 0;
-        natEnv = 0; limEnv = 0; limGain = 1; limHold = 0; compEnv = 0; compGain = 1; std::memset(look, 0, sizeof look); mossL = mossR = 0; skyWind = skyRain = skyThunder = 0; flash_ = 0; birdFrame = 0; birdSeen = 0;
+        natEnv = 0; limEnv = 0; limGain = 1; limHold = 0; compEnv = 0; compGain = 1; std::memset(look, 0, sizeof look); mossL = mossR = 0; skyWind = skyRain = skyThunder = skySnow = 0; flash_ = 0; birdFrame = 0; birdSeen = 0;
         for (int l = 0; l < 4; l++) gPrevL[l] = gPrevR[l] = 0;
         snap = true;
     }
@@ -482,7 +502,10 @@ public:
         const int n = int(std::floor(value + 0.5f));
         switch (index) {
             case ktime: out = value < 17 ? "Dawn" : value < 50 ? "Noon" : value < 84 ? "Dusk" : "Night"; return true;
-            case kweather: out = value < 18 ? "Calm" : value < 40 ? "Breezy" : value < 58 ? "Windy" : value < 80 ? "Rain" : "Storm"; return true;
+            case kweather:
+                if (get(ksnow) >= 50.0f) { out = value < 18 ? "Flurries" : value < 40 ? "Light Snow" : value < 58 ? "Snow" : value < 80 ? "Heavy Snow" : "Blizzard"; return true; }
+                out = value < 18 ? "Calm" : value < 40 ? "Breezy" : value < 58 ? "Windy" : value < 80 ? "Rain" : "Storm"; return true;
+            case ksnow: if (n == 0) { out = "Off"; return true; } std::snprintf(b, sizeof b, "%s %d %%", n < 50 ? "Sleet" : "Snow", n); out = b; return true;
             case ktone: case ka_tone: case kb_tone: case kc_tone: case kd_tone:
                 if (n == 0) out = "Even"; else { std::snprintf(b, sizeof b, "%s %d", n < 0 ? "Dark" : "Bright", std::abs(n)); out = b; }
                 return true;
@@ -497,7 +520,7 @@ public:
             case kcutoff: if (value >= 999.5f) { std::snprintf(b, sizeof b, "%.1f kHz", double(value) / 1000.0); out = b; return true; } break;
             default: break;
         }
-        if (index >= kLive0) { out.clear(); return true; }
+        if (isDisplay(index)) { out.clear(); return true; }
         const char* u = kUnit[index];
         if (!*u) return false;
         out = param(index).display(value) + " " + u;
@@ -510,12 +533,12 @@ public:
     void process(mpc::ProcessContext& ctx) override {
         if (ctx.numOutputs < 1) return;
         Ctl s;
-        for (int j = 0; j < kLive0; j++) { const float x = get(j); s.p[j] = std::isfinite(x) ? x : param(j).def; }
+        for (int j = 0; j < Count; j++) { const float x = get(j); s.p[j] = std::isfinite(x) ? x : param(j).def; }
         const float rate = ctx.sampleRate >= 16000 && ctx.sampleRate <= 192000 ? float(ctx.sampleRate) : 44100.0f;
         const bool h = hard.exchange(false, std::memory_order_acq_rel) || fs != rate;
         if (h) clearAll(rate);
         if (soft.exchange(false, std::memory_order_acq_rel) || h) {
-            quiet = int(2 * fs); for (int& x : shown) x = -1;
+            quiet = int(2 * fs); snowWords = get(ksnow) >= 50.0f; for (int& x : shown) x = -1;
             bool sounding = natEnv > 0.001f;
             for (const auto& v : c_->voice) sounding |= v.on;
             if (!sounding) { snap = true; muted = false; }
@@ -561,4 +584,4 @@ public:
     int chordNow() const { return chordPcs; }
 };
 
-GC_PLUGIN_ENTRY(Wildz)
+GC_PLUGIN_ENTRY_KEEPING(Wildz)

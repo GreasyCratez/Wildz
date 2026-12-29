@@ -53,5 +53,8 @@ static const BankProgram factoryBank[] = {
     {"Outdoor Orchestra", 12, {{ka_src, 11}, {kb_src, 8}, {kc_src, 35}, {kd_src, 41}, {ktime, 0}, {koutdoors, 1}, {kattack, 0.6f}, {krelease, 4}, {kspace, 42}, {kdrift, 40}, {kdriftspeed, 25}, {kvolume, 0}}},
     {"Rainy Day Keys", 16, {{ka_src, 3}, {kb_src, 15}, {kc_src, 46}, {kd_src, 44}, {kweather, 30}, {ktime, 33}, {kattack, 0.01f}, {krelease, 2}, {kc_level, 88}, {kd_level, 60}, {ka_level, 55}, {kb_level, 40}, {kecho, 22}, {kspace, 34}, {kdecay, 1.2f}, {kvolume, 0}}},
     {"Moonlit Clarinet", 14, {{ka_src, 24}, {kb_src, 27}, {kc_src, 43}, {kd_src, 35}, {ktime, 100}, {kattack, 0.12f}, {krelease, 2.4f}, {kc_level, 90}, {kd_level, 50}, {ka_level, 45}, {kb_level, 40}, {kglide, 90}, {kspace, 46}, {kvolume, 0}}},
+    {"First Snow", 18, {{ka_src, 0}, {kb_src, 15}, {kc_src, 39}, {kd_src, 31}, {ktime, 0}, {kweather, 34}, {ksnow, 100}, {ka_level, 45}, {kb_level, 45}, {kc_level, 72}, {kd_level, 72}, {kattack, 0.02f}, {krelease, 5}, {kdew, 35}, {kecho, 24}, {kspace, 52}, {ksize, 80}, {kvolume, 0}}},
+    {"Snowed In", 20, {{ka_src, 30}, {kb_src, 0}, {kc_src, 46}, {kd_src, 35}, {ktime, 100}, {kweather, 52}, {ksnow, 100}, {ka_level, 60}, {kb_level, 36}, {kc_level, 88}, {kd_level, 84}, {kattack, 0.01f}, {krelease, 2.8f}, {kdecay, 1.6f}, {kcutoff, 6000}, {klowcut, 95}, {kspace, 38}, {kmoss, 12}, {kscale, 5}, {kvolume, -4.8f}}},
+    {"Blizzard Pass", 18, {{ka_src, 1}, {kb_src, 28}, {kc_src, 45}, {kd_src, 33}, {ktime, 100}, {kweather, 88}, {ksnow, 100}, {ka_level, 62}, {kb_level, 55}, {kc_level, 78}, {kd_level, 66}, {kattack, 1.8f}, {krelease, 7}, {ktuned, 95}, {kspace, 58}, {ksize, 88}, {kscale, 3}, {kvolume, -8.8f}}},
 };
 }

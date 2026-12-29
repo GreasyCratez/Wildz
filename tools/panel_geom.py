@@ -31,7 +31,7 @@ PAGES = [t[0] for t in panel.TABS]
 # moss, fern, lake, bark: one ink per column, the same on every page
 INKS = [(70, 104, 62), (52, 112, 100), (84, 98, 128), (146, 92, 50)]
 SUBTITLE = {"WILD": "the whole day on sixteen knobs", "NATURE": "layers A and B", "SYNTH": "layers C and D",
-            "SHAPE": "envelopes and filter", "MOVE": "drift, wildlife and key", "SPACE": "air, echo and width"}
+            "SHAPE": "envelopes and filter", "MOVE": "drift, wildlife, key and snow", "SPACE": "air, echo and width"}
 NAMES = {"a_level": "LEVEL A", "b_level": "LEVEL B", "c_level": "LEVEL C", "d_level": "LEVEL D", "time": "TIME",
          "envamt": "ENV AMT", "fattack": "F ATTACK", "fdecay": "F DECAY", "fsustain": "F SUSTAIN", "frelease": "F RELEASE",
          "keytrack": "KEY TRACK", "lforate": "RATE", "lfodepth": "DEPTH", "lfotarget": "TARGET", "lfoshape": "SHAPE",

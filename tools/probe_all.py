@@ -7,7 +7,7 @@ from pathlib import Path
 
 root = Path(__file__).resolve().parents[1]
 (root / "build/wav").mkdir(parents=True, exist_ok=True)
-tests = sys.argv[1:] or ["sources", "tuned", "pitch", "loop0", "loop1", "loop2", "play", "blend", "bank0", "bank1", "bank2", "bank3", "stress"]
+tests = sys.argv[1:] or ["sources", "tuned", "pitch", "loop0", "loop1", "loop2", "play", "blend", "bank0", "bank1", "bank2", "bank3", "snow", "stress"]
 
 
 def run(name):

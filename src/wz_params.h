@@ -2,12 +2,13 @@
 #pragma once
 #include "mpc_plugin.h"
 namespace wz {
-enum Param { kvolume, kweather, ktime, ktuned, klife, ka_level, kb_level, kc_level, kd_level, kdew, kbark, kbreeze, kmoss, ktone, kattack, krelease, kspace, ka_src, ka_life, ka_near, ka_tune, ka_pitch, ka_fine, ka_pan, ka_tone, kb_src, kb_life, kb_near, kb_tune, kb_pitch, kb_fine, kb_pan, kb_tone, kc_src, kc_life, kc_near, kc_tune, kc_pitch, kc_fine, kc_pan, kc_tone, kd_src, kd_life, kd_near, kd_tune, kd_pitch, kd_fine, kd_pan, kd_tone, kdecay, ksustain, kcutoff, kreso, kkeytrack, kenvamt, kfattack, kfdecay, kfsustain, kfrelease, kvelo, kbend, kglide, klforate, klfodepth, klfotarget, klfoshape, kpx, kpy, kdrift, kdriftspeed, kgust, kanswer, kswell, koutdoors, kkey, kscale, ksize, kdamp, kpredelay, kecho, ketime, krepeats, ketone, kwidth, klowcut, kshimmer, ksh_rain, ksh_wind, ksh_water, ksh_bird, ksh_flash, ksh_glow, Count };
+enum Param { kvolume, kweather, ktime, ktuned, klife, ka_level, kb_level, kc_level, kd_level, kdew, kbark, kbreeze, kmoss, ktone, kattack, krelease, kspace, ka_src, ka_life, ka_near, ka_tune, ka_pitch, ka_fine, ka_pan, ka_tone, kb_src, kb_life, kb_near, kb_tune, kb_pitch, kb_fine, kb_pan, kb_tone, kc_src, kc_life, kc_near, kc_tune, kc_pitch, kc_fine, kc_pan, kc_tone, kd_src, kd_life, kd_near, kd_tune, kd_pitch, kd_fine, kd_pan, kd_tone, kdecay, ksustain, kcutoff, kreso, kkeytrack, kenvamt, kfattack, kfdecay, kfsustain, kfrelease, kvelo, kbend, kglide, klforate, klfodepth, klfotarget, klfoshape, kpx, kpy, kdrift, kdriftspeed, kgust, kanswer, kswell, koutdoors, kkey, kscale, ksize, kdamp, kpredelay, kecho, ketime, krepeats, ketone, kwidth, klowcut, kshimmer, ksh_rain, ksh_wind, ksh_water, ksh_bird, ksh_flash, ksh_glow, ksnow, ksh_snow, Count };
 constexpr int kLive0 = ksh_rain, kNature = 31, kSynths = 16, kLayerStride = 8;
+constexpr bool isDisplay(int i) { return i == ksh_rain || i == ksh_wind || i == ksh_water || i == ksh_bird || i == ksh_flash || i == ksh_glow || i == ksh_snow; }
 static const int kLayerFirst[4] = {ka_src,kb_src,kc_src,kd_src};
 static const int kLayerFine[4] = {ka_pitch,kb_pitch,kc_pitch,kd_pitch};
 static const int kLevel[4] = {ka_level,kb_level,kc_level,kd_level};
-static const char* const kUnit[] = { "dB", "%", "%", "%", "%", "%", "%", "%", "%", "%", "%", "%", "%", "", "s", "s", "%", "", "%", "%", "%", "st", "ct", "", "", "", "%", "%", "%", "st", "ct", "", "", "", "%", "%", "%", "st", "ct", "", "", "", "%", "%", "%", "st", "ct", "", "", "s", "%", "Hz", "%", "%", "", "s", "s", "%", "s", "%", "st", "ms", "Hz", "%", "", "", "%", "%", "%", "%", "%", "%", "%", "", "", "", "%", "%", "ms", "%", "", "%", "%", "%", "Hz", "%", "", "", "", "", "", "" };
+static const char* const kUnit[] = { "dB", "%", "%", "%", "%", "%", "%", "%", "%", "%", "%", "%", "%", "", "s", "s", "%", "", "%", "%", "%", "st", "ct", "", "", "", "%", "%", "%", "st", "ct", "", "", "", "%", "%", "%", "st", "ct", "", "", "", "%", "%", "%", "st", "ct", "", "", "s", "%", "Hz", "%", "%", "", "s", "s", "%", "s", "%", "st", "ms", "Hz", "%", "", "", "%", "%", "%", "%", "%", "%", "%", "", "", "", "%", "%", "ms", "%", "", "%", "%", "%", "Hz", "%", "", "", "", "", "", "", "%", "" };
 inline mpc::Param descriptor(int i) {
     switch (i) {
     case 0: return mpc::floatParam("volume","Volume",-40.000000f,6.000000f,-8.000000f,"",1);
@@ -102,6 +103,8 @@ inline mpc::Param descriptor(int i) {
     case 89: return mpc::intParam("sh_bird","Show Bird",0,8,0,"");
     case 90: return mpc::intParam("sh_flash","Show Flash",0,2,0,"");
     case 91: return mpc::intParam("sh_glow","Show Glow",0,6,0,"");
+    case 92: return mpc::floatParam("snow","Snow",0.000000f,100.000000f,0.000000f,"",0);
+    case 93: return mpc::intParam("sh_snow","Show Snow",0,6,0,"");
     default: return {};
     }
 }

@@ -236,6 +236,7 @@ def window_picture():
     for name, box, make, pid in (("clouds", wild_art.CLOUDS, wild_art.clouds, "weather"), ("flash", wild_art.FLASH, wild_art.flash, "sh_flash"),
                                  ("birds", wild_art.BIRD, wild_art.bird, "sh_bird"), ("water", wild_art.WATER, wild_art.water, "sh_water"),
                                  ("wind", wild_art.WIND, wild_art.wind, "sh_wind"), ("rain", wild_art.RAIN, wild_art.rain, "sh_rain"),
+                                 ("snow", wild_art.SNOW, wild_art.snow, "sh_snow"),
                                  ("glow", wild_art.GLOW, wild_art.glow, "sh_glow")):
         asset(name + ".png", make)
         moving(name, name + ".png", box, ID[pid])
@@ -278,7 +279,7 @@ for a in range(len(touch)):
 
 placed = {n for _, n, *_ in touch}
 placed |= {P[ID[k]]["name"] for k in ("px", "py")}
-missing = [p[1] for p in panel.params[:panel.LIVE0] if p[1] not in placed]
+missing = [p[1] for p in [q for i, q in enumerate(panel.params) if i not in panel.DISPLAY] if p[1] not in placed]
 assert not missing, "not on any page: %s" % missing
 assert len(tabs) == len(panel.TABS)
 

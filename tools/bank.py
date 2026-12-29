@@ -1,4 +1,4 @@
-"""The 48 programs of Wildz. Writes src/wz_bank.h.
+"""The 51 programs of Wildz. Writes src/wz_bank.h.
 
     python tools/bank.py            writes the bank with the levels in tools/bank_levels.json
     python tools/bank.py --level    first reads build/levels*.txt (from build/probe bank0..3) and evens the loudness out
@@ -88,6 +88,10 @@ prog("Forest Floor Bass", "Campfire", "Crickets", "Round Sub", "Clarinet", time=
 prog("Outdoor Orchestra", "Dawn Chorus", "Creek", "Soft Strings", "Wood Flute", time=DAWN, outdoors="Always On", attack=.6, release=4, space=42, drift=40, driftspeed=25)
 prog("Rainy Day Keys", "Soft Rain", "Chickadee", "Shimmer Keys", "Round Sub", weather=30, time=NOON, attack=.01, release=2.0, c_level=88, d_level=60, a_level=55, b_level=40, echo=22, space=34, decay=1.2)
 prog("Moonlit Clarinet", "Crickets", "Frogs", "Clarinet", "Soft Strings", time=NIGHT, attack=.12, release=2.4, c_level=90, d_level=50, a_level=45, b_level=40, glide=90, space=46)
+# ---- 0.2.0: winter -----------------------------------------------------------------------------------------------------------------------
+prog("First Snow", "Soft Breeze", "Chickadee", "Glass Bells", "Warm Pad", time=DAWN, weather=34, snow=100, a_level=45, b_level=45, c_level=72, d_level=72, attack=.02, release=5, dew=35, echo=24, space=52, size=80)
+prog("Snowed In", "Campfire", "Soft Breeze", "Shimmer Keys", "Soft Strings", time=NIGHT, weather=52, snow=100, a_level=60, b_level=36, c_level=88, d_level=84, attack=.01, release=2.8, decay=1.6, cutoff=6000, lowcut=95, space=38, moss=12, scale="Lydian")
+prog("Blizzard Pass", "Howling Wind", "Wolves", "Deep Drone", "Air Choir", time=NIGHT, weather=88, snow=100, a_level=62, b_level=55, c_level=78, d_level=66, attack=1.8, release=7, tuned=95, space=58, size=88, scale="Minor")
 
 
 def main():
@@ -106,7 +110,7 @@ def main():
             levels[name] = round(max(-30.0, min(OUT_MAX, now + step)), 1)
         levels_file.write_text(json.dumps(levels, indent=1) + "\n")
     names = [n for n, _ in PROGRAMS]
-    assert len(set(names)) == len(names) == 48, len(names)
+    assert len(set(names)) == len(names) == 51, len(names)
     out = ["// Written by tools/bank.py: do not edit.", "#pragma once", '#include "wz_params.h"', "namespace wz {",
            "struct BankValue { int id; float value; };", "struct BankProgram { const char* name; int count; BankValue values[64]; };",
            "static const BankProgram factoryBank[] = {"]

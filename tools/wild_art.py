@@ -19,6 +19,7 @@ CLOUD_F = 6
 # bands (top, height) of the moving strips inside the window
 CLOUDS = (0, 250)
 RAIN = (40, 380)
+SNOW = (40, 420)
 WIND = (170, 190)
 WATER = (362, 76)
 BIRD = (126, 130)
@@ -271,6 +272,33 @@ def rain():
             ln = rng.uniform(12, 24)
             d.line(((x * S, y * S), ((x - ln * 0.32) * S, (y + ln) * S)), fill=(214, 232, 240, 150 if i % 3 else 215), width=int(1.6 * S))
     return band(RAIN, draw, 7)
+
+
+def snow():
+    """two depths of paper flakes; the pattern repeats every h/2 and h/4, which is exactly six frames of falling"""
+    def draw(f, d, k, h):
+        rng = random.Random(11)
+        for i in range(74):
+            near = i % 3 == 0
+            period = h / 2.0 if near else h / 4.0
+            x, y0, r = rng.uniform(-10, W + 10), rng.uniform(0, period), rng.uniform(3.4, 5.6) if near else rng.uniform(1.5, 2.8)
+            sway, turn = rng.uniform(0, math.tau), rng.uniform(0, math.pi)
+            for c in range(-1, 2 if near else 4):
+                y = y0 + (c + k / 6.0) * period
+                px = x + (9 if near else 5) * math.sin(k * math.tau / 6 + sway) + 23 * math.sin(c * 2.4 + i)
+                if near:                                               # a six-armed cut-out
+                    for a in range(3):
+                        u, v = math.cos(turn + a * math.pi / 3), math.sin(turn + a * math.pi / 3)
+                        d.line(((px - r * u) * S, (y - r * v) * S, (px + r * u) * S, (y + r * v) * S), fill=(252, 252, 248, 245), width=int(1.7 * S))
+                else:
+                    d.ellipse(((px - r) * S, (y - r) * S, (px + r) * S, (y + r) * S), fill=(246, 249, 250, 215))
+    out = band(SNOW, draw, 7)
+    h, edge = SNOW[1], 26                                              # flakes appear and melt away, never cut by the edge of the strip
+    rows = np.arange(out.height) % h
+    soft = np.clip(np.minimum(rows, h - 1 - rows) / edge, 0, 1)[:, None]
+    a = np.asarray(out.split()[3], np.float32) * soft
+    out.putalpha(Image.fromarray(a.astype(np.uint8)))
+    return out
 
 
 def leaf(d, x, y, a, r, col):

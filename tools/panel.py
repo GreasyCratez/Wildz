@@ -6,12 +6,12 @@ column each parameter is on, and src/wz_params.h for the engine. tools/make_skin
 import json
 import pathlib
 
-VERSION = "0.1.1"
+VERSION = "0.2.0"
 UID = "Wldz"
 DESCRIPTION = (
     "A synth that grows outdoors. Four layers of calculated nature (wind, rain, surf, creeks, birds, bugs, frogs, wolves, "
     "fire) and warm synths, blended by moving the sun or moon over a paper-cut landscape. Turn Tuned and the birds, drops "
-    "and wind sing in your key. Weather and time of day, four macros, echo and a long reverb. No samples."
+    "and wind sing in your key. Weather with snow, time of day, four macros, echo and a long reverb. No samples."
 )
 root = pathlib.Path(__file__).resolve().parents[1]
 
@@ -76,13 +76,15 @@ def layer(L, src, part, near, level, pan):
 page("WILD")
 col("LAND")
 add("volume", "Volume", -8.0, -40.0, 6.0, "dB", dec=1)     # parameter 0: the MPC nudges it on every load
-params.pop(); slots.pop()                                   # (re-added below so WILD reads Weather, Time, Tuned, Life)
+params.pop(); slots.pop()                                   # (re-added below so WILD reads Weather, Snow, Time, Tuned)
 add("volume", "Volume", -8.0, -40.0, 6.0, "dB", dec=1)
 slots.pop()
 add("weather", "Weather", 25)
+ref("snow")
 add("time", "Time Of Day", 0)
 add("tuned", "Tuned", 75)
 add("life", "Life", 50)
+slots.pop()                                               # Life is played from MOVE, KEY & SKY
 col("BLEND")
 for L, v in (("A", 80), ("B", 75), ("C", 70), ("D", 55)):
     add(L.lower() + "_level", L + " Level", v)
@@ -149,9 +151,11 @@ add("gust", "Gusts", 55)
 add("answer", "Answering", 45)
 add("swell", "Swell", 40)
 choice("outdoors", "Outdoors", OUTDOORS)
-col("KEY")
+col("KEY & SKY")
 choice("key", "Key", NOTES)
 choice("scale", "Scale", SCALES)
+ref("life")
+ref("snow")            # added in 0.2.0, so it sits at the end of the list; on WILD too
 
 page("SPACE")
 col("AIR")
@@ -177,12 +181,19 @@ SHOWN = [("rain", 7), ("wind", 7), ("water", 7), ("bird", 9), ("flash", 3), ("gl
 for n, frames in SHOWN:
     add("sh_" + n, "Show " + n.title(), 0, 0, frames - 1, "", "int")
 
+# ---- appended after the first release: only ever add below this line ------------------------------------------------------
+add("snow", "Snow", 0)                                      # 0.2.0. 0 = it rains, as in 0.1.x
+SHOWN_LATER = [("snow", 7)]
+for n, frames in SHOWN_LATER:
+    add("sh_" + n, "Show " + n.title(), 0, 0, frames - 1, "", "int")
+
 ID = {p[0]: i for i, p in enumerate(params)}
 assert len(ID) == len(params), "duplicate id"
 assert len({p[1] for p in params}) == len(params), "duplicate name"
 for lst, pos, pid in refs:
     lst[pos] = ID[pid]
 LIVE0 = ID["sh_rain"]
+DISPLAY = {ID["sh_" + n] for n, _ in SHOWN + SHOWN_LATER}      # written by the plugin, never by the player
 assert params[0][0] == "volume"
 TABS = [(n, i, 0) for i, n in enumerate(["WILD", "NATURE", "SYNTH", "SHAPE", "MOVE", "SPACE"])]
 TOUCH_ONLY = {"WILD": ["px", "py"]}
@@ -198,6 +209,7 @@ def generate():
            '#include "mpc_plugin.h"', "namespace wz {",
            "enum Param { " + ", ".join("k" + a[0] for a in params) + ", Count };",
            "constexpr int " + ", ".join("%s = %s" % kv for kv in consts.items()) + ";",
+           "constexpr bool isDisplay(int i) { return %s; }" % " || ".join("i == k" + params[i][0] for i in sorted(DISPLAY)),
            "static const int kLayerFirst[4] = {" + ",".join("k%s_src" % l for l in "abcd") + "};",
            "static const int kLayerFine[4] = {" + ",".join("k%s_pitch" % l for l in "abcd") + "};",
            "static const int kLevel[4] = {" + ",".join("k%s_level" % l for l in "abcd") + "};",
@@ -212,7 +224,7 @@ def generate():
             src.append('    case %d: return mpc::%sParam("%s","%s",%.6ff,%.6ff,%.6ff,"",%d);' % (i, k, pid, name, lo, hi, v, dec))
     src += ["    default: return {};", "    }", "}", "}"]
     (root / "src/wz_params.h").write_text("\n".join(src) + "\n", encoding="utf-8")
-    print("panel: %d parameters (%d sound, %d display), %d tabs" % (len(params), LIVE0, len(params) - LIVE0, len(TABS)))
+    print("panel: %d parameters (%d sound, %d display), %d tabs" % (len(params), len(params) - len(DISPLAY), len(DISPLAY), len(TABS)))
 
 
 if __name__ == "__main__":
